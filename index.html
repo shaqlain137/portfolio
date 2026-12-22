@@ -30,8 +30,8 @@
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{font-family:var(--sans);color:var(--ink);background:#4f8fe8;overflow-x:hidden;min-height:100vh;line-height:1.5;text-shadow:0 1px 22px rgba(16,50,120,.28)}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:clip}
+body{font-family:var(--sans);color:var(--ink);background:#4f8fe8;overflow-x:hidden;overflow-x:clip;min-height:100vh;line-height:1.5;text-shadow:0 1px 22px rgba(16,50,120,.28)}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .serif{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:0}
@@ -615,10 +615,12 @@ body[data-mode=night] .mtn-back{filter:brightness(.36) saturate(.8) hue-rotate(1
 .foot-bar nav{display:flex;gap:20px}
 
 /* ============ RESPONSIVE ============ */
+.hero .wrap>*{min-width:0}   /* let the tab row scroll inside the column instead of widening the page */
 @media (max-width:980px){
   .hero .wrap{grid-template-columns:1fr}
   .device-col{order:-1}
   .device-stage{width:min(340px,82vw)}
+  .dev3d{left:-30%;right:auto;width:160%;top:-12%;height:124%}
   .cards3{grid-template-columns:1fr}
   .pcard{min-height:360px}
 }
@@ -629,11 +631,16 @@ body[data-mode=night] .mtn-back{filter:brightness(.36) saturate(.8) hue-rotate(1
   .progress-pill{display:none}
   .hero{padding-top:96px}
   .statement{height:170vh}
+  .statement h2{font-size:clamp(32px,10vw,60px);padding:0 14px}
   .why{height:340vh}
   .drum-wrap{width:94vw}
   .about{height:auto}
   .about .sticky{position:relative;height:auto;padding-top:16vh;padding-bottom:16vh}
   .about-text .aw{opacity:1}
+  .about-text{font-size:17px;line-height:1.45;text-align:left;padding:0 4px}
+  .about .tag-float{opacity:.35;font-size:11px;padding:4px 10px;z-index:0}
+  .about-text,.about-note{position:relative;z-index:2}
+  .about-note{font-size:13px;border-radius:16px;align-items:flex-start}
   .hscroll{height:auto!important}
   .hscroll .sticky{position:relative;height:auto}
   .track{flex-direction:column;transform:none!important;padding:0 16px}
@@ -658,7 +665,13 @@ body[data-mode=day] .footer .mtn-back{filter:saturate(.55) brightness(1.08) cont
 body[data-mode=night] .footer .bigname{color:rgba(235,242,255,.92);-webkit-text-fill-color:rgba(235,242,255,.92);background:none}
 body[data-mode=sunset] .footer .bigname{color:#fff6ef;-webkit-text-fill-color:#fff6ef;background:none}
 .footer>*:not(.mountains):not(.bigname){position:relative;z-index:4}
-</style>
+/* phone footer: mountains taller, name lifted clear of the copyright bar and sky switch */
+@media (max-width:760px){
+  .footer .mtn-back,.footer::after{height:300px}
+  .footer .bigname{bottom:200px;font-size:25vw}
+  .foot-bar{font-size:12px;row-gap:6px}
+}/* five hero tabs fit the text column on desktop */
+@media (min-width:981px){.tabs{gap:0}.tabs button{padding:10px 8px;font-size:13.5px;gap:5px}.tabs button::after{left:6px;right:6px}}</style>
 </head>
 <body data-mode="day">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="lg-refract" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="n"/><feGaussianBlur in="n" stdDeviation="2.5" result="nb"/><feDisplacementMap in="SourceGraphic" in2="nb" scale="26" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -2524,10 +2537,10 @@ let hacc=0;(function loop(now){requestAnimationFrame(loop);const dt0=Math.min(.0
   let p=null;try{p=list()[idx]}catch(e){}const k=away&&p?p.kind:null;
   if(k!==altKind){if(alt){S.remove(alt.g)}alt=k&&window.M3D?M3D.build(k):null;altKind=alt?k:null;if(alt){S.add(alt.g);alt.g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});altIn=0}}
   dev.visible=!alt;const r=cv.getBoundingClientRect();
-  if(alt){altIn=Math.min(1,altIn+dt*2.2);const e=1-Math.pow(1-altIn,3);const[v0,tg]=alt.view;const d=1.3;if(cam.fov!==32){cam.fov=32;cam.updateProjectionMatrix()}
-    cam.position.set(v0[0]*d+sm.x*2,v0[1]*d-sm.y*1.2,v0[2]*d);cam.lookAt(tg[0],tg[1],tg[2]);cam.setViewOffset(r.width,r.height,r.width*.085,0,r.width,r.height);
+  if(alt){altIn=Math.min(1,altIn+dt*2.2);const e=1-Math.pow(1-altIn,3);const[v0,tg]=alt.view;const NM=innerWidth<=760,d=NM?1.5:1.3;if(cam.fov!==32){cam.fov=32;cam.updateProjectionMatrix()}
+    cam.position.set(v0[0]*d+sm.x*2,v0[1]*d-sm.y*1.2,v0[2]*d);cam.lookAt(tg[0],tg[1],tg[2]);if(NM)cam.clearViewOffset();else cam.setViewOffset(r.width,r.height,r.width*.085,0,r.width,r.height);
     alt.g.scale.setScalar(.85+.15*e);alt.g.rotation.y=Math.sin(t*.3)*.12;alt.update(t);sm.x+=(tilt.x-sm.x)*.08;sm.y+=(tilt.y-sm.y)*.08;cv.style.opacity=e;R.render(S,cam);return}
-  cv.style.opacity='';cam.clearViewOffset();if(cam.fov!==23){cam.fov=23;cam.updateProjectionMatrix()}cam.position.set(0,0,30);cam.lookAt(0,0,0);
+  cv.style.opacity='';cam.clearViewOffset();if(cam.fov!==23){cam.fov=23;cam.updateProjectionMatrix()}cam.position.set(0,0,innerWidth<=760?36:30);cam.lookAt(0,0,0);
   const target=devEl.classList.contains('assembled')?0:1;ex+=(target-ex)*Math.min(1,dt*4);
   // exploded layers fan out to the right and back, like an assembly drawing
   frame.position.set(1.35*ex,.05*ex,-.62-1.2*ex);frame.rotation.y=-.1*ex;
